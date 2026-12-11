@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: vatavaran, POSTGRES_PASSWORD: vatavaran, POSTGRES_DB: vatavaran}
+    volumes: [pgdata:/var/lib/postgresql/data, ./backend/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql]
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U vatavaran"], interval: 5s, retries: 10}
+  api:
+    build: ./backend
+    env_file: .env
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["8000:8000"]
+    volumes: [uploads:/data/uploads]
+  web:
+    build: ./frontend
+    env_file: .env
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: {pgdata: {}, uploads: {}}
