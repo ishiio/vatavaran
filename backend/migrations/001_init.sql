@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS readings (
+  id BIGSERIAL PRIMARY KEY,
+  source TEXT NOT NULL, station_id TEXT NOT NULL, station_name TEXT,
+  lat DOUBLE PRECISION, lon DOUBLE PRECISION,
+  parameter TEXT NOT NULL, value DOUBLE PRECISION NOT NULL, unit TEXT NOT NULL,
+  ts TIMESTAMPTZ NOT NULL, kind TEXT NOT NULL DEFAULT 'live',
+  collected_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (source, station_id, parameter, ts)
+);
+CREATE INDEX IF NOT EXISTS readings_ts ON readings (ts);
+CREATE TABLE IF NOT EXISTS weather (
+  id BIGSERIAL PRIMARY KEY, source TEXT NOT NULL, ts TIMESTAMPTZ NOT NULL,
+  temperature_c DOUBLE PRECISION, humidity_pct DOUBLE PRECISION,
+  wind_kmh DOUBLE PRECISION, rain_mm DOUBLE PRECISION,
+  collected_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (source, ts)
+);
+CREATE TABLE IF NOT EXISTS fires (
+  id BIGSERIAL PRIMARY KEY, source TEXT NOT NULL, lat DOUBLE PRECISION, lon DOUBLE PRECISION,
+  frp DOUBLE PRECISION, confidence TEXT, ts TIMESTAMPTZ NOT NULL,
+  UNIQUE (source, lat, lon, ts)
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id BIGSERIAL PRIMARY KEY, category TEXT NOT NULL, description TEXT,
+  lat DOUBLE PRECISION NOT NULL, lon DOUBLE PRECISION NOT NULL, photo_path TEXT,
+  kind TEXT NOT NULL DEFAULT 'user_submitted', created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS collection_log (
+  id BIGSERIAL PRIMARY KEY, source TEXT, ok BOOLEAN, inserted INT, error TEXT,
+  ran_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
